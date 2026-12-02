@@ -11,3 +11,11 @@ if not (DATABASE_URL):
 
 BASIC_AUTH_USERNAME = os.environ.get("BASIC_AUTH_USERNAME", None)
 BASIC_AUTH_PASSWORD = os.environ.get("BASIC_AUTH_PASSWORD", None)
+
+# CORS_ORIGINS is a list of allowed origins
+# Split the CORS_ORIGINS environment variable by commas, strip whitespace, and filter out any empty strings
+CORS_ORIGINS = [
+    origin.strip() 
+    for origin in os.environ.get("CORS_ORIGINS", "").split(",") 
+    if origin.strip()
+]

@@ -15,14 +15,28 @@ from typing import Annotated, Literal
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 # Additional library to help with comparisons
 from secrets import compare_digest
-# Credentials to compare
-from config import BASIC_AUTH_USERNAME, BASIC_AUTH_PASSWORD
+# Credentials to compare, CORS policy origins, and other configuration values
+from config import BASIC_AUTH_USERNAME, BASIC_AUTH_PASSWORD, CORS_ORIGINS
+# CORS middleware to allow cross-origin requests from the frontend
+from fastapi.middleware.cors import CORSMiddleware
 
 # Initialize the Security Scheme
 basic_auth = HTTPBasic()
 
 # Declare the app object
 app = FastAPI(title="Project Tracker API", version="1.0.0", description="A simple API for managing school projects.")
+
+# Configure CORS middleware to allow cross-origin requests from the frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS, # allow only the origins specified in the .env file
+    # allow_origins=["*"], # allow all origins (not recommended for production, recommended for public APIs)
+    allow_methods=["*"], # allow all methods (GET, POST, PUT, DELETE, etc.)
+    allow_headers=["Authorization", "Content-Type"],
+    # allow browser to read custom headers like version
+    expose_headers=["version"],
+    # allow_credentials=True, # allow cookies to be sent with requests
+)
 
 # Authentication Middleware
 def require_basic_auth(
