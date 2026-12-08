@@ -37,3 +37,4 @@ A parallel Python/FastAPI track mirrors the early Node.js lessons.
 | 10 | API versioning with query parameters and path-based `APIRouter` modules | [Lesson 10](python/lesson10/README.md) |
 | 11 | Enabling CORS in FastAPI and consuming the API from an HTML/jQuery page and a Streamlit app | [Lesson 11](python/lesson11/README.md) |
 | 12 (bonus) | Model Context Protocol (MCP): building a FastMCP server, filtering projects in PostgreSQL, and connecting it to GitHub Copilot in VS Code | [Lesson 12](python/lesson12/README.md) |
+| 13 | Unit testing the Lesson 11 FastAPI application with pytest, TestClient, and an isolated SQLite database | [Lesson 13](python/lesson13/README.md) |
