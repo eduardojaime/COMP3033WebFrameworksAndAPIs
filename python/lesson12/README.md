@@ -68,6 +68,57 @@ With stdio, the client owns the process: it starts the server when it needs it a
 
 > **A rule you will use constantly:** on a stdio server, **never `print()` to standard output**. Standard output carries the protocol messages, so a stray `print` corrupts them and the connection fails. Write diagnostics to standard error (`print(..., file=sys.stderr)`) or use the `logging` module.
 
+### Architecture of an agentic application
+
+An **agentic application** is one where a model does not just answer once, but runs a loop: it decides what to do, calls tools, reads the results, and repeats until it can answer. The model never touches your database. The host application mediates every step, and your MCP server is the only code that reaches the data.
+
+```mermaid
+flowchart LR
+    User([User])
+
+    subgraph Host["MCP host: VS Code + GitHub Copilot (agent)"]
+        direction TB
+        Chat["Chat UI and approval prompts"]
+        Loop["Agent loop"]
+        C1["MCP client 1"]
+        C2["MCP client 2"]
+        Chat <--> Loop
+        Loop <--> C1
+        Loop <--> C2
+    end
+
+    LLM[["LLM (hosted model)"]]
+
+    subgraph S1["MCP server: projectTracker (this lesson, local process)"]
+        direction TB
+        T["Tools: list_courses, list_projects, get_project, count_projects_by_status"]
+        DB["SQLAlchemy sessions"]
+        T --> DB
+    end
+
+    S2["Other MCP server (for example GitHub, or a remote HTTP server)"]
+    PG[("PostgreSQL: projects table")]
+    EXT[("Other system or API")]
+
+    User <-->|"1. prompt / 6. final answer"| Chat
+    Loop <-->|"1. prompt + tool schemas / 2. tool call request / 5. results"| LLM
+    C1 <-->|"3. tools/call / 4. result (JSON-RPC over stdio)"| T
+    C2 <-->|"JSON-RPC over Streamable HTTP"| S2
+    DB <-->|"read-only SQL"| PG
+    S2 <--> EXT
+```
+
+How one request flows:
+
+1. The user asks a question in chat. The host sends it to the model together with the **tool names, descriptions, and input schemas** that each MCP client collected from its server through `tools/list`. This is why your docstrings and type hints matter.
+2. The model replies either with an answer or with a **tool call request**, such as `list_projects(course="WebAPIs", status="IN PROGRESS")`. The model only produces the request; it cannot run anything.
+3. The host may ask the user to approve the call, then the matching MCP client sends `tools/call` to the server.
+4. The server validates the arguments, queries PostgreSQL, and returns a typed result (or a `ToolError`).
+5. The host adds the result to the conversation and calls the model again. Steps 2 to 5 repeat as many times as the model needs.
+6. When the model has enough information, it writes the final answer and the host shows it to the user.
+
+Notice where the trust boundaries are: the model is untrusted for **inputs** (it chooses the arguments) and the database content is untrusted for **outputs** (it enters the model's context). Part 7 covers how to defend both.
+
 ## What is FastMCP?
 
 [FastMCP](https://gofastmcp.com) is the standard Python framework for building MCP servers and clients. It is maintained by [Prefect](https://www.prefect.io/), and its original high-level API was adopted into the official MCP Python SDK. You write ordinary Python functions and FastMCP does the protocol work:
