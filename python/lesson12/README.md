@@ -109,6 +109,7 @@ There is a second reason in this course: the Lesson 11 API is protected with HTT
        projects_server.py
        requirements.txt
        test_client.py
+       test_projects_client.py
    ```
 
 2. Create `requirements.txt`:
@@ -219,7 +220,7 @@ async def main() -> None:
         tools = await client.list_tools()
         for tool in tools:
             print(tool.name, "-", tool.description)
-            print("   input schema:", tool.inputSchema)
+            print("   input schema:", tool.input_schema)
 
         result = await client.call_tool("add", {"a": 2, "b": 3})
         print("add ->", result.data)
@@ -515,7 +516,7 @@ if __name__ == "__main__":
 
 ### Test it
 
-Extend `test_client.py` (or create a second script) so it imports `projects_server` instead of `hello_server`, and check each tool:
+Create a second script, `test_projects_client.py`, that imports `projects_server` instead of `hello_server`, and check each tool. The core of it looks like this:
 
 ```python
 from projects_server import mcp
