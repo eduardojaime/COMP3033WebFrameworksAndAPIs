@@ -21,9 +21,7 @@ READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 # Configure mcp server
 mcp = FastMCP(
     name="Project Tracker Tools",
-    instructions=(
-        "Read-only tools to access projects stored in PostgreSQL database.",
-    ),
+    instructions="Read-only tools to access projects stored in PostgreSQL database.",
     mask_error_details=True,
 )
 
@@ -47,7 +45,7 @@ def list_projects(
     # Pagination logic > calculate offset based on page number and hardcoded limit
     limit = 100
     offset = (pageNumber - 1) * limit # e.g. page 1 = offset 0, page 2 = offset 10, page 3 = offset 20, etc.
-    
+
     # Create a new database session
     with SessionLocal() as db:
     # construct query object so we can filter if needed
@@ -65,3 +63,8 @@ def list_projects(
             .limit(limit)
             .all()
         )
+    
+# Code to run the server
+if __name__ == "__main__":
+    # run as stdio transport
+    mcp.run()

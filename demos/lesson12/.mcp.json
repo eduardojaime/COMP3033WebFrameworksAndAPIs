@@ -3,6 +3,10 @@
 		"local-simple-mcp-server": {
 			"url": "http://127.0.0.1:8000/mcp",
 			"type": "http"
+		},
+		"local-database-mcp-server": {
+			"url": "http://127.0.0.1:3000/mcp",
+			"type": "http"
 		}
 	}
 }
