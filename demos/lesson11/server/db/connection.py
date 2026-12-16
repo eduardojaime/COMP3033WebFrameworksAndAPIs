@@ -4,6 +4,7 @@ import os
 
 # from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 # Load environment variables from .env file
@@ -17,8 +18,10 @@ from config import DATABASE_URL
 #     raise RuntimeError("DATABASE_URL environment variable is not set.")
 
 # Engine manages the connection pool
-engine = create_engine(DATABASE_URL)
-
+# Create a SQLAlchemy engine using the database URL from environment variables
+engine = create_engine(
+    make_url(DATABASE_URL).update_query_dict({"sslmode": "disable"})
+)
 # Instance of SessionLocal class to create a database session per request
 # autocommit=False: Changes are not automatically committed to the database
 # autoflush=False: Changes are not automatically flushed to the database
